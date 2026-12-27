@@ -148,13 +148,13 @@ $featuredGoods = featuredGoodsDatabase()->query(
 <body>
 	<header>
 		<a class="brand" href="index.php">HEATMISER GOODS</a>
-		<nav aria-label="Main navigation"><a href="#shop">Shop</a><a href="red.html">Red catalog</a><a href="black.html">Black catalog</a><a href="#account">Create account</a><a href="#signin">Sign in</a><a href="#access-fee">Access fee</a></nav>
+		<nav aria-label="Main navigation"><a href="#shop">Shop</a><a href="white.html">White catalog</a><a href="red.html">Red catalog</a><a href="black.html">Black catalog</a><a href="#account">Create account</a><a href="#signin">Sign in</a><a href="#access-fee">Access fee</a></nav>
 	</header>
 	<main id="home">
 		<section class="hero">
 			<p>THOUGHTFULLY MADE · INDEPENDENTLY SOURCED</p>
 			<h1>Useful things for everyday life.</h1>
-			<p>Browse the Red collection of affordable everyday goods or the Black collection of luxury items. Choose a subscription tier and activate it with Monero.</p>
+			<p>Browse the White everyday essentials, affordable Red collection, or luxury Black collection. Choose a subscription tier and activate it with Monero.</p>
 		</section>
 
 		<section id="shop">
@@ -189,6 +189,7 @@ $featuredGoods = featuredGoodsDatabase()->query(
 						<select id="subscription-tier" name="subscription_tier" required>
 							<option value="red">Red — 0.075 XMR · affordable items</option>
 							<option value="black">Black — 0.155 XMR · luxury items, includes Red</option>
+							<option value="white">White — 0.03 XMR · everyday essentials only</option>
 						</select>
 						<label for="public-key">GPG public key (ASCII-armored)</label>
 						<textarea id="public-key" name="public_key" placeholder="-----BEGIN PGP PUBLIC KEY BLOCK-----" maxlength="65536" required></textarea>
@@ -221,7 +222,7 @@ $featuredGoods = featuredGoodsDatabase()->query(
 
 					<?php if (is_array($paymentInfo)): ?>
 						<section aria-labelledby="payment-title">
-							<h3 id="payment-title">Activate your <?= htmlEscape(($paymentInfo['subscription_tier'] ?? 'red') === 'black' ? 'Black' : 'Red') ?> subscription</h3>
+							<h3 id="payment-title">Activate your <?= htmlEscape(($paymentInfo['subscription_tier'] ?? 'red') === 'black' ? 'Black' : (($paymentInfo['subscription_tier'] ?? 'red') === 'white' ? 'White' : 'Red')) ?> subscription</h3>
 							<p>Send <strong><?= htmlEscape((string)($paymentInfo['fee_xmr'] ?? '0.075')) ?> XMR</strong> to the unique address below. Overpayments are not automatically refunded. Sign-in is enabled after at least 5 confirmations.</p>
 							<p>GPG fingerprint: <code><?= htmlEscape((string)$paymentInfo['fingerprint']) ?></code></p>
 							<p class="address"><?= htmlEscape((string)$paymentInfo['payment_address']) ?></p>
@@ -259,7 +260,7 @@ $featuredGoods = featuredGoodsDatabase()->query(
 		<section id="access-fee">
 			<h2>Access fee</h2>
 			<div class="panel">
-				<p>Red costs 0.075 XMR and grants access to the affordable Red catalog. Black costs 0.155 XMR and includes access to both Red and luxury Black catalogs. Each account receives a unique Monero mainnet payment address after GPG key ownership is verified, and access is enabled only after the selected tier's payment receives at least 5 confirmations.</p>
+				<p>White costs 0.03 XMR and grants access only to the White catalog. Red costs 0.075 XMR and grants access only to the Red catalog. Black costs 0.155 XMR and grants access to both Red and Black catalogs. Each account receives a unique Monero mainnet payment address after GPG key ownership is verified, and access is enabled only after the selected tier's payment receives at least 5 confirmations.</p>
 				<p class="muted">Catalog listings are fictional samples for demonstration and are not currently for sale.</p>
 				<p class="muted">Never send funds to an address that is not displayed for your registration. Payment verification remains unavailable until the server administrator configures the private Monero wallet RPC.</p>
 			</div>

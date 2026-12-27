@@ -8,7 +8,7 @@ header('Cache-Control: no-store, private');
 header('X-Content-Type-Options: nosniff');
 
 $catalog = $_GET['catalog'] ?? '';
-if (!is_string($catalog) || !in_array($catalog, ['red', 'black'], true)) {
+if (!is_string($catalog) || !in_array($catalog, ['white', 'red', 'black'], true)) {
     http_response_code(404);
     exit('Catalog not found.');
 }
@@ -16,13 +16,22 @@ if (!is_string($catalog) || !in_array($catalog, ['red', 'black'], true)) {
 $accountId = filter_var($_SESSION['account_id'] ?? null, FILTER_VALIDATE_INT);
 $tier = $_SESSION['account_subscription_tier'] ?? null;
 $authenticated = $accountId !== false && $accountId !== null && $accountId > 0
-    && is_string($tier) && in_array($tier, ['red', 'black'], true);
+    && is_string($tier) && in_array($tier, ['white', 'red', 'black'], true);
 $allowed = $authenticated && subscriptionCanAccessCatalog($tier, $catalog);
 if (!$allowed) {
     http_response_code(403);
 }
 
 $catalogs = [
+    'white' => [
+        'title' => 'White Collection',
+        'description' => 'Simple, lower-cost everyday essentials.',
+        'items' => [
+            ['Everyday Pencil Set', 'A set of smooth-writing pencils for notes and lists.', '$2.00'],
+            ['Pocket Note Pad', 'A compact pad for quick reminders and sketches.', '$3.00'],
+            ['Reusable Canvas Pouch', 'A lightweight pouch for small daily essentials.', '$7.00'],
+        ],
+    ],
     'red' => [
         'title' => 'Red Collection',
         'description' => 'Affordable, practical goods for everyday use.',
@@ -72,14 +81,18 @@ $page = $catalogs[$catalog];
 <body>
 	<header>
 		<a class="brand" href="index.php">HEATMISER GOODS</a>
-		<nav aria-label="Catalog navigation"><a href="red.html">Red catalog</a><a href="black.html">Black catalog</a><a href="index.php#signin">Sign in</a></nav>
+		<nav aria-label="Catalog navigation"><a href="white.html">White catalog</a><a href="red.html">Red catalog</a><a href="black.html">Black catalog</a><a href="index.php#signin">Sign in</a></nav>
 	</header>
 	<main>
 		<?php if (!$allowed): ?>
 			<h1>Subscription access required</h1>
 			<p><?= $authenticated && $catalog === 'black'
 				? 'The Black catalog is available to Black subscribers. Black includes Red catalog access.'
-				: 'Sign in with an active subscription to view this catalog.' ?></p>
+				: ($authenticated && $catalog === 'white'
+					? 'The White catalog is available only to White subscribers.'
+					: ($authenticated && $catalog === 'red' && $tier === 'white'
+						? 'The Red catalog is available to Red and Black subscribers.'
+						: 'Sign in with an active subscription to view this catalog.')) ?></p>
 			<p><a href="index.php#signin">Go to sign in</a></p>
 		<?php else: ?>
 			<h1><?= htmlEscape($page['title']) ?></h1>
@@ -94,6 +107,25 @@ $page = $catalogs[$catalog];
 					</article>
 				<?php endforeach; ?>
 			</div>
+		<?php endif; ?>
+		<?php if ($catalog === 'white'): ?>
+			<section aria-labelledby="subscription-tiers">
+				<h2 id="subscription-tiers">Subscription tiers</h2>
+				<div class="products">
+					<article class="card">
+						<h3>White — 0.03 XMR</h3>
+						<p>Access to the White everyday essentials catalog only.</p>
+					</article>
+					<article class="card">
+						<h3>Red — 0.075 XMR</h3>
+						<p>Access to the affordable Red catalog only.</p>
+					</article>
+					<article class="card">
+						<h3>Black — 0.155 XMR</h3>
+						<p>Access to both the Red and luxury Black catalogs.</p>
+					</article>
+				</div>
+			</section>
 		<?php endif; ?>
 	</main>
 </body>

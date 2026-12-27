@@ -1,11 +1,15 @@
 <?php
 declare(strict_types=1);
 
+const WHITE_SUBSCRIPTION_FEE_ATOMIC = 30000000000;
 const RED_SUBSCRIPTION_FEE_ATOMIC = 75000000000;
 const BLACK_SUBSCRIPTION_FEE_ATOMIC = 155000000000;
 
 function subscriptionFeeAtomic(string $tier): ?int
 {
+    if ($tier === 'white') {
+        return WHITE_SUBSCRIPTION_FEE_ATOMIC;
+    }
     if ($tier === 'red') {
         return RED_SUBSCRIPTION_FEE_ATOMIC;
     }
@@ -29,6 +33,9 @@ function accountSubscriptionTier(array $account): ?string
 
 function subscriptionCanAccessCatalog(string $tier, string $catalog): bool
 {
+    if ($catalog === 'white') {
+        return $tier === 'white';
+    }
     if ($catalog === 'red') {
         return $tier === 'red' || $tier === 'black';
     }
