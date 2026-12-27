@@ -133,7 +133,7 @@ $featuredGoods = featuredGoodsDatabase()->query(
 		.price { color:var(--green); font-weight:750; }
 		.columns { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1rem; align-items:start; }
 		label { display:block; margin:.9rem 0 .35rem; font-weight:650; }
-		input, textarea { width:100%; padding:.75rem; border:1px solid #bdc9bf; border-radius:8px; background:white; font:inherit; }
+		input, textarea, select { width:100%; padding:.75rem; border:1px solid #bdc9bf; border-radius:8px; background:white; font:inherit; }
 		textarea { min-height:105px; resize:vertical; }
 		button, .button { display:inline-block; margin-top:1rem; padding:.75rem 1rem; border:0; border-radius:8px; background:var(--green); color:white; font:inherit; font-weight:700; text-decoration:none; cursor:pointer; }
 		.note { padding:.85rem 1rem; border-left:4px solid #d5a23c; background:#fff7e5; color:#554522; }
@@ -148,13 +148,13 @@ $featuredGoods = featuredGoodsDatabase()->query(
 <body>
 	<header>
 		<a class="brand" href="index.php">HEATMISER GOODS</a>
-		<nav aria-label="Main navigation"><a href="#shop">Shop</a><a href="#account">Create account</a><a href="#signin">Sign in</a><a href="#access-fee">Access fee</a></nav>
+		<nav aria-label="Main navigation"><a href="#shop">Shop</a><a href="red.html">Red catalog</a><a href="black.html">Black catalog</a><a href="#account">Create account</a><a href="#signin">Sign in</a><a href="#access-fee">Access fee</a></nav>
 	</header>
 	<main id="home">
 		<section class="hero">
 			<p>THOUGHTFULLY MADE · INDEPENDENTLY SOURCED</p>
 			<h1>Useful things for everyday life.</h1>
-			<p>Browse practical goods. Create an account with your GPG public key and activate it with Monero.</p>
+			<p>Browse the Red collection of affordable everyday goods or the Black collection of luxury items. Choose a subscription tier and activate it with Monero.</p>
 		</section>
 
 		<section id="shop">
@@ -185,6 +185,11 @@ $featuredGoods = featuredGoodsDatabase()->query(
 					<p>Your GPG public key identifies your account. Choose a password too, then sign a one-time challenge with the matching private key to prove you control it. Your private key never leaves your device.</p>
 					<form action="register.php?action=challenge" method="post">
 						<input type="hidden" name="csrf_token" value="<?= htmlEscape($_SESSION['csrf_token']) ?>">
+						<label for="subscription-tier">Subscription tier</label>
+						<select id="subscription-tier" name="subscription_tier" required>
+							<option value="red">Red — 0.075 XMR · affordable items</option>
+							<option value="black">Black — 0.155 XMR · luxury items, includes Red</option>
+						</select>
 						<label for="public-key">GPG public key (ASCII-armored)</label>
 						<textarea id="public-key" name="public_key" placeholder="-----BEGIN PGP PUBLIC KEY BLOCK-----" maxlength="65536" required></textarea>
 						<label for="password">Create password</label>
@@ -216,8 +221,8 @@ $featuredGoods = featuredGoodsDatabase()->query(
 
 					<?php if (is_array($paymentInfo)): ?>
 						<section aria-labelledby="payment-title">
-							<h3 id="payment-title">Activate your account with Monero</h3>
-							<p>Send <strong>0.075 XMR</strong> to the unique address below. Overpayments are not automatically refunded. Sign-in is enabled after at least 5 confirmations.</p>
+							<h3 id="payment-title">Activate your <?= htmlEscape(($paymentInfo['subscription_tier'] ?? 'red') === 'black' ? 'Black' : 'Red') ?> subscription</h3>
+							<p>Send <strong><?= htmlEscape((string)($paymentInfo['fee_xmr'] ?? '0.075')) ?> XMR</strong> to the unique address below. Overpayments are not automatically refunded. Sign-in is enabled after at least 5 confirmations.</p>
 							<p>GPG fingerprint: <code><?= htmlEscape((string)$paymentInfo['fingerprint']) ?></code></p>
 							<p class="address"><?= htmlEscape((string)$paymentInfo['payment_address']) ?></p>
 							<form action="register.php?action=payment-status" method="post">
@@ -227,7 +232,7 @@ $featuredGoods = featuredGoodsDatabase()->query(
 							<?php if (!empty($paymentInfo['paid'])): ?>
 								<p class="success">Payment confirmed. Your account is activated; you can now sign in.</p>
 							<?php elseif (isset($paymentInfo['confirmed_xmr'])): ?>
-								<p class="muted">Confirmed amount: <?= htmlEscape((string)$paymentInfo['confirmed_xmr']) ?> / 0.075 XMR.</p>
+								<p class="muted">Confirmed amount: <?= htmlEscape((string)$paymentInfo['confirmed_xmr']) ?> / <?= htmlEscape((string)($paymentInfo['fee_xmr'] ?? '0.075')) ?> XMR.</p>
 							<?php endif; ?>
 						</section>
 					<?php endif; ?>
@@ -239,7 +244,7 @@ $featuredGoods = featuredGoodsDatabase()->query(
 		<section id="signin">
 			<h2>Sign in</h2>
 			<div class="panel">
-				<p>Use the primary fingerprint of your GPG key and the password you set during registration. Accounts cannot sign in until the 0.075 XMR activation fee is verified with 5 confirmations.</p>
+				<p>Use the primary fingerprint of your GPG key and the password you set during registration. Accounts can sign in after their selected subscription fee is verified with 5 confirmations.</p>
 				<form action="register.php?action=signin" method="post">
 					<input type="hidden" name="csrf_token" value="<?= htmlEscape($_SESSION['csrf_token']) ?>">
 					<label for="signin-fingerprint">GPG public-key fingerprint</label>
@@ -254,7 +259,8 @@ $featuredGoods = featuredGoodsDatabase()->query(
 		<section id="access-fee">
 			<h2>Access fee</h2>
 			<div class="panel">
-				<p>The one-time account activation fee is 0.075 XMR. A unique Monero mainnet payment address is generated by the server's wallet RPC after GPG key ownership is verified. Sign-in is enabled only after the server sees at least 5 confirmations.</p>
+				<p>Red costs 0.075 XMR and grants access to the affordable Red catalog. Black costs 0.155 XMR and includes access to both Red and luxury Black catalogs. Each account receives a unique Monero mainnet payment address after GPG key ownership is verified, and access is enabled only after the selected tier's payment receives at least 5 confirmations.</p>
+				<p class="muted">Catalog listings are fictional samples for demonstration and are not currently for sale.</p>
 				<p class="muted">Never send funds to an address that is not displayed for your registration. Payment verification remains unavailable until the server administrator configures the private Monero wallet RPC.</p>
 			</div>
 		</section>

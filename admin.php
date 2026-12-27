@@ -67,7 +67,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         requireAdminCsrfToken();
         $action = $_POST['form_action'] ?? '';
         if ($action === 'logout') {
-            unset($_SESSION['account_id'], $_SESSION['account_role'], $_SESSION['account_fingerprint']);
+            unset($_SESSION['account_id'], $_SESSION['account_role'], $_SESSION['account_fingerprint'], $_SESSION['account_subscription_tier']);
             $isAdmin = false;
             $message = 'Signed out.';
         } else {

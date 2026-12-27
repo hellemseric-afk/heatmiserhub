@@ -3,13 +3,13 @@ declare(strict_types=1);
 
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'session.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'admin-roles.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'subscriptions.php';
 startHeatmiserSession();
 
 final class FormError extends RuntimeException
 {
 }
 
-const ACTIVATION_FEE_ATOMIC = 75000000000;
 const REQUIRED_CONFIRMATIONS = 5;
 
 $currentAction = $_GET['action'] ?? '';
@@ -315,7 +315,14 @@ function atomicToXmr(int $amount): string
 
 function refreshPayment(PDO $pdo, array $account): array
 {
-    $requiredAmount = (int)$account['fee_atomic'];
+    $tier = accountSubscriptionTier($account);
+    if ($tier === null) {
+        throw new FormError('The account subscription details could not be verified.');
+    }
+    $requiredAmount = subscriptionFeeAtomic($tier);
+    if ($requiredAmount === null) {
+        throw new FormError('The account subscription details could not be verified.');
+    }
     $confirmedAmount = 0;
     if ($account['payment_status'] !== 'paid') {
         $addressIndex = filter_var($account['xmr_address_index'] ?? null, FILTER_VALIDATE_INT);
@@ -399,6 +406,7 @@ function database(): PDO
             public_key TEXT NOT NULL,
             payment_status TEXT NOT NULL DEFAULT \'pending\',
             fee_atomic INTEGER NOT NULL DEFAULT 75000000000,
+            subscription_tier TEXT NOT NULL DEFAULT \'red\',
             xmr_address TEXT,
             xmr_address_index INTEGER,
             paid_at TEXT,
@@ -413,6 +421,7 @@ function database(): PDO
     $migrations = [
         'payment_status' => "TEXT NOT NULL DEFAULT 'pending'",
         'fee_atomic' => 'INTEGER NOT NULL DEFAULT 75000000000',
+        'subscription_tier' => "TEXT NOT NULL DEFAULT 'red'",
         'xmr_address' => 'TEXT',
         'xmr_address_index' => 'INTEGER',
         'paid_at' => 'TEXT',
@@ -457,6 +466,11 @@ if ($currentAction === 'challenge') {
     }
 
     $publicKey = postString('public_key', 65536);
+    $subscriptionTier = postString('subscription_tier', 16);
+    $feeAtomic = subscriptionFeeAtomic($subscriptionTier);
+    if ($feeAtomic === null) {
+        throw new FormError('Choose a valid subscription tier.');
+    }
     $password = postString('password', 72);
     if (preg_match('/^.{12,}$/us', $password) !== 1 || strpos($password, "\0") !== false) {
         throw new FormError('Use a password with 12 to 72 characters.');
@@ -476,6 +490,7 @@ if ($currentAction === 'challenge') {
     $_SESSION['pending_registration'] = [
         'public_key' => $publicKey,
         'fingerprint' => $key['primary'],
+        'subscription_tier' => $subscriptionTier,
         'password_hash' => $passwordHash,
         'challenge' => "Heatmiser Goods account ownership proof\nChallenge: " . bin2hex(random_bytes(32)) . "\n",
         'expires_at' => time() + 600,
@@ -507,6 +522,14 @@ if ($currentAction === 'complete') {
         $_SESSION['pending_registration']['ownership_verified'] = true;
         $pending['ownership_verified'] = true;
     }
+    $subscriptionTier = $pending['subscription_tier'] ?? null;
+    if (!is_string($subscriptionTier)) {
+        throw new FormError('Choose a valid subscription tier and restart registration.');
+    }
+    $feeAtomic = subscriptionFeeAtomic($subscriptionTier);
+    if ($feeAtomic === null) {
+        throw new FormError('Choose a valid subscription tier and restart registration.');
+    }
 
     $pdo = database();
     $existing = $pdo->prepare('SELECT id FROM accounts WHERE fingerprint = :fingerprint');
@@ -520,17 +543,18 @@ if ($currentAction === 'complete') {
         $statement = $pdo->prepare(
             'INSERT INTO accounts (
                 fingerprint, password_hash, public_key, payment_status,
-                fee_atomic, xmr_address, xmr_address_index
+                fee_atomic, subscription_tier, xmr_address, xmr_address_index
              ) VALUES (
                 :fingerprint, :password_hash, :public_key, \'pending\',
-                :fee_atomic, :xmr_address, :xmr_address_index
+                :fee_atomic, :subscription_tier, :xmr_address, :xmr_address_index
              )'
         );
         $statement->execute([
             ':fingerprint' => $pending['fingerprint'],
             ':password_hash' => $pending['password_hash'],
             ':public_key' => $pending['public_key'],
-            ':fee_atomic' => ACTIVATION_FEE_ATOMIC,
+            ':fee_atomic' => $feeAtomic,
+            ':subscription_tier' => $subscriptionTier,
             ':xmr_address' => $paymentAddress['address'],
             ':xmr_address_index' => $paymentAddress['address_index'],
         ]);
@@ -546,6 +570,8 @@ if ($currentAction === 'complete') {
     $_SESSION['payment_info'] = [
         'fingerprint' => $pending['fingerprint'],
         'payment_address' => $paymentAddress['address'],
+        'subscription_tier' => $subscriptionTier,
+        'fee_xmr' => atomicToXmr($feeAtomic),
         'paid' => false,
     ];
     unset($_SESSION['pending_registration']);
@@ -572,6 +598,7 @@ if ($currentAction === 'payment-status') {
     $payment = refreshPayment($pdo, $account);
     $_SESSION['payment_info']['paid'] = $payment['paid'];
     $_SESSION['payment_info']['confirmed_xmr'] = $payment['confirmed_xmr'];
+    $_SESSION['payment_info']['fee_xmr'] = $payment['fee_xmr'];
     $_SESSION['form_message'] = $payment['paid']
         ? 'Monero payment confirmed. Your account is activated.'
         : 'Payment has not reached the required amount and confirmations yet.';
@@ -596,9 +623,13 @@ if ($currentAction === 'signin') {
         throw new FormError('The GPG fingerprint or password is incorrect.');
     }
 
+    $subscriptionTier = accountSubscriptionTier($account);
+    if ($subscriptionTier === null) {
+        throw new FormError('The account subscription details could not be verified.');
+    }
     $payment = refreshPayment($pdo, $account);
     if (!$payment['paid']) {
-        throw new FormError('The 0.075 XMR activation fee must receive 5 confirmations before sign-in.');
+        throw new FormError('Your subscription fee must receive 5 confirmations before sign-in.');
     }
     $isAdmin = in_array(strtoupper((string)$account['fingerprint']), configuredAdminFingerprints(), true);
     $roleStatement = $pdo->prepare('UPDATE accounts SET role = :role WHERE id = :id');
@@ -609,6 +640,7 @@ if ($currentAction === 'signin') {
     unset($_SESSION['payment_account_id'], $_SESSION['pending_registration']);
     session_regenerate_id(true);
     $_SESSION['account_id'] = (int)$account['id'];
+    $_SESSION['account_subscription_tier'] = $subscriptionTier;
     $_SESSION['account_role'] = $isAdmin ? 'admin' : 'customer';
     $_SESSION['account_fingerprint'] = strtoupper((string)$account['fingerprint']);
     redirectTo('index.php?signin=success#signin');
