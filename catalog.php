@@ -59,24 +59,7 @@ $page = $catalogs[$catalog];
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Heatmiser Goods — <?= htmlEscape($page['title']) ?></title>
-	<style>
-		:root { color-scheme:light; --ink:#192522; --muted:#66736d; --paper:#f5f6f1; --green:#245c47; --line:#dce2da; }
-		* { box-sizing:border-box; }
-		body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
-		header { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:1.2rem max(5vw,1.25rem); background:white; border-bottom:1px solid var(--line); }
-		a { color:var(--green); }
-		.brand { color:var(--ink); text-decoration:none; font-weight:800; letter-spacing:.04em; }
-		nav { display:flex; gap:1.2rem; flex-wrap:wrap; }
-		nav a { text-decoration:none; font-weight:650; }
-		main { max-width:1100px; margin:auto; padding:3rem 1.25rem; }
-		h1 { margin:.2rem 0 .8rem; font-size:clamp(2rem,5vw,3.8rem); line-height:1.08; }
-		.products { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1rem; margin-top:2rem; }
-		.card { padding:1.25rem; border:1px solid var(--line); border-radius:14px; background:white; }
-		.price { color:var(--green); font-weight:750; }
-		.notice { padding:.85rem 1rem; border-left:4px solid #d5a23c; background:#fff7e5; color:#554522; }
-		.muted { color:var(--muted); }
-		@media (max-width:620px) { header { align-items:flex-start; flex-direction:column; } }
-	</style>
+	<link rel="stylesheet" href="hub.css">
 </head>
 <body>
 	<header>

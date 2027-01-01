@@ -160,26 +160,9 @@ if ($isAdmin) {
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Manage featured goods — Heatmiser Goods</title>
-	<style>
-		:root { color-scheme:light; --ink:#192522; --muted:#66736d; --paper:#f5f6f1; --green:#245c47; --line:#dce2da; }
-		* { box-sizing:border-box; }
-		body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
-		header { padding:1.2rem max(5vw,1.25rem); background:white; border-bottom:1px solid var(--line); }
-		header a { color:var(--green); font-weight:700; }
-		main { max-width:900px; margin:auto; padding:2rem 1.25rem; }
-		.panel, .goods-item { margin:1rem 0; padding:1.25rem; border:1px solid var(--line); border-radius:14px; background:white; }
-		label { display:block; margin:.9rem 0 .35rem; font-weight:650; }
-		input, textarea { width:100%; padding:.75rem; border:1px solid #bdc9bf; border-radius:8px; background:white; font:inherit; }
-		textarea { min-height:90px; resize:vertical; }
-		button { margin:.75rem .5rem 0 0; padding:.7rem 1rem; border:0; border-radius:8px; background:var(--green); color:white; font:inherit; font-weight:700; cursor:pointer; }
-		.delete { background:#8d2222; }
-		.message { padding:.8rem 1rem; border-left:4px solid var(--green); background:#e4efe7; }
-		.muted { color:var(--muted); }
-		.form-grid { display:grid; grid-template-columns:1fr 2fr 1fr; gap:0 1rem; }
-		@media (max-width:620px) { .form-grid { grid-template-columns:1fr; } }
-	</style>
+	<link rel="stylesheet" href="hub.css">
 </head>
-<body>
+<body class="admin-page">
 	<header><a href="index.php">← Return to Heatmiser Goods</a></header>
 	<main>
 		<h1>Manage featured goods</h1>
