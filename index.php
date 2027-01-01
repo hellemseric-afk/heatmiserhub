@@ -53,21 +53,9 @@ if ($siteAccessUntil === false || $siteAccessUntil < time()) {
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<title>Heatmiser Goods — Human verification</title>
-		<style>
-			:root { color-scheme:light; --ink:#192522; --muted:#66736d; --paper:#f5f6f1; --green:#245c47; --line:#dce2da; }
-			* { box-sizing:border-box; }
-			body { margin:0; padding:1.25rem; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
-			main { max-width:540px; margin:12vh auto; padding:2rem; border:1px solid var(--line); border-radius:14px; background:white; }
-			h1 { margin-top:0; }
-			img { display:block; width:100%; max-width:340px; height:auto; border:1px solid var(--line); }
-			label { display:block; margin:.9rem 0 .35rem; font-weight:650; }
-			input { width:100%; padding:.75rem; border:1px solid #bdc9bf; border-radius:8px; font:inherit; }
-			button { margin-top:1rem; padding:.75rem 1rem; border:0; border-radius:8px; background:var(--green); color:white; font:inherit; font-weight:700; }
-			.error { color:#8d2222; font-weight:650; }
-			.muted { color:var(--muted); }
-		</style>
+		<link rel="stylesheet" href="hub.css">
 	</head>
-	<body>
+	<body class="verification-page">
 		<main>
 			<h1>Human verification</h1>
 			<p>Solve this self-hosted CAPTCHA to continue to the store. The code is case-insensitive and expires after five minutes.</p>
@@ -113,39 +101,9 @@ $featuredGoods = featuredGoodsDatabase()->query(
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Heatmiser Goods — Store</title>
-	<style>
-		:root { color-scheme:light; --ink:#192522; --muted:#66736d; --paper:#f5f6f1; --green:#245c47; --line:#dce2da; }
-		* { box-sizing:border-box; }
-		body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
-		header { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:1.2rem max(5vw,1.25rem); background:white; border-bottom:1px solid var(--line); }
-		.brand { color:var(--ink); text-decoration:none; font-weight:800; letter-spacing:.04em; }
-		nav { display:flex; gap:1.2rem; flex-wrap:wrap; }
-		nav a { color:var(--green); text-decoration:none; font-weight:650; }
-		main { max-width:1100px; margin:auto; padding:3rem 1.25rem; }
-		.hero { padding:2.5rem; border-radius:20px; color:white; background:var(--green); }
-		.hero h1 { max-width:650px; margin:.2rem 0 .8rem; font-size:clamp(2rem,5vw,3.8rem); line-height:1.08; }
-		.hero p { max-width:620px; color:#e0ede5; }
-		h2 { margin:2.5rem 0 1rem; }
-		.products { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:1rem; }
-		.card, .panel { padding:1.25rem; border:1px solid var(--line); border-radius:14px; background:white; }
-		.product-art { display:grid; min-height:130px; place-items:center; border-radius:10px; background:#e9eee7; font-size:2.5rem; }
-		.card h3 { margin:.8rem 0 .2rem; }
-		.price { color:var(--green); font-weight:750; }
-		.columns { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1rem; align-items:start; }
-		label { display:block; margin:.9rem 0 .35rem; font-weight:650; }
-		input, textarea, select { width:100%; padding:.75rem; border:1px solid #bdc9bf; border-radius:8px; background:white; font:inherit; }
-		textarea { min-height:105px; resize:vertical; }
-		button, .button { display:inline-block; margin-top:1rem; padding:.75rem 1rem; border:0; border-radius:8px; background:var(--green); color:white; font:inherit; font-weight:700; text-decoration:none; cursor:pointer; }
-		.note { padding:.85rem 1rem; border-left:4px solid #d5a23c; background:#fff7e5; color:#554522; }
-		.address, pre { overflow-wrap:anywhere; padding:.8rem; border-radius:8px; background:#f0f3ef; font-family:ui-monospace,monospace; white-space:pre-wrap; }
-		.muted, small { color:var(--muted); }
-		.error { padding:.8rem 1rem; border-left:4px solid #a82828; background:#fbeaea; color:#752020; }
-		.success { padding:.8rem 1rem; border-left:4px solid var(--green); background:#e4efe7; }
-		footer { padding:1.5rem; text-align:center; color:var(--muted); }
-		@media (max-width:620px) { header { align-items:flex-start; flex-direction:column; } }
-	</style>
+	<link rel="stylesheet" href="hub.css">
 </head>
-<body>
+<body class="storefront-page">
 	<header>
 		<a class="brand" href="index.php">HEATMISER GOODS</a>
 		<nav aria-label="Main navigation"><a href="#shop">Shop</a><a href="white.html">White catalog</a><a href="red.html">Red catalog</a><a href="black.html">Black catalog</a><a href="#account">Create account</a><a href="#signin">Sign in</a><a href="#access-fee">Access fee</a></nav>
