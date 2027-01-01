@@ -103,7 +103,7 @@ $featuredGoods = featuredGoodsDatabase()->query(
 	<title>Heatmiser Goods — Store</title>
 	<link rel="stylesheet" href="hub.css">
 </head>
-<body>
+<body class="storefront-page">
 	<header>
 		<a class="brand" href="index.php">HEATMISER GOODS</a>
 		<nav aria-label="Main navigation"><a href="#shop">Shop</a><a href="white.html">White catalog</a><a href="red.html">Red catalog</a><a href="black.html">Black catalog</a><a href="#account">Create account</a><a href="#signin">Sign in</a><a href="#access-fee">Access fee</a></nav>

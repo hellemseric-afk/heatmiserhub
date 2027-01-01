@@ -39,13 +39,21 @@ body {
 	color: #f2fff5;
 }
 
-a {
+a:link {
 	color: var(--green);
 	text-decoration: underline;
 }
 
 a:visited {
 	color: #d78cff;
+}
+
+a:hover {
+	color: var(--amber);
+}
+
+a:active {
+	color: #ff715e;
 }
 
 a:focus-visible,
@@ -94,23 +102,50 @@ nav a {
 	padding: .3rem .7rem;
 	border: 2px outset #dedede;
 	background: #bcbcbc;
-	color: #000;
 	font: bold 14px Arial, sans-serif;
 	text-decoration: none;
 }
 
-nav a:hover {
-	border-style: inset;
+nav a:link {
+	color: #005013;
 }
 
 nav a:visited {
-	color: #000;
+	color: #5d1678;
+}
+
+nav a:hover {
+	border-style: inset;
+	color: #8b3000;
+}
+
+nav a:active {
+	color: #780000;
 }
 
 main {
 	width: min(100%, 960px);
 	margin: auto;
 	padding: clamp(2rem, 5vw, 3.5rem) 1.25rem;
+}
+
+.storefront-page main {
+	width: min(100%, 1100px);
+}
+
+.catalog-page main > h1,
+.admin-page main > h1 {
+	padding-bottom: .3em;
+	border-bottom: 3px double var(--green);
+}
+
+.catalog-page .products {
+	margin-top: 2rem;
+}
+
+.catalog-page .notice {
+	font-weight: bold;
+	text-align: center;
 }
 
 h1,
@@ -285,7 +320,26 @@ button:hover,
 .button:hover {
 	border-style: inset;
 	background: #bcbcbc;
+}
+
+button:hover {
 	color: #000;
+}
+
+.button:link {
+	color: #005013;
+}
+
+.button:visited {
+	color: #5d1678;
+}
+
+.button:hover {
+	color: #8b3000;
+}
+
+.button:active {
+	color: #780000;
 }
 
 .note,

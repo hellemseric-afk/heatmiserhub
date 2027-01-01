@@ -61,7 +61,7 @@ $page = $catalogs[$catalog];
 	<title>Heatmiser Goods — <?= htmlEscape($page['title']) ?></title>
 	<link rel="stylesheet" href="hub.css">
 </head>
-<body>
+<body class="catalog-page">
 	<header>
 		<a class="brand" href="index.php">HEATMISER GOODS</a>
 		<nav aria-label="Catalog navigation"><a href="white.html">White catalog</a><a href="red.html">Red catalog</a><a href="black.html">Black catalog</a><a href="index.php#signin">Sign in</a></nav>
